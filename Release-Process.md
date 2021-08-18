@@ -6,6 +6,8 @@ https://github.com/spacetelescope/roman_datamodels/actions/workflows/ci.yml?quer
 
 # Run the "Tag and release" workflow
 
+The "Tag and release" workflow identifies the most recent unreleased version in CHANGES.rst, creates a tag and release record, and publishes the package to PyPI under that version.
+
 Follow this link:
 
 https://github.com/spacetelescope/roman_datamodels/actions/workflows/release.yml
