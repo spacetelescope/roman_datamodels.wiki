@@ -1,24 +1,130 @@
-# Confirm CI on main branch
+These steps describe how to make a release. This guide assumes that you have cloned `roman_datamodels`, and added a remote named named `upstream`:
+```shell
+git remote add upstream https://github.com/spacetelescope/roman_datamodels.git
+```
 
-Confirm that the latests CI job is passing on the repo's main branch:
+# 1. Update metadata in the `main` branch
+
+These steps should be undertaken on the `main` branch:
+
+1. Edit the change log `CHANGES.rst`; in the entry corresponding to your intended release (`a.b.c (unreleased)`), change `unreleased` to the current date in `YYYY-MM-DD` format. Also add a new change log entry above, with the format `a.b.d (unreleased)`.
+
+2. Commit your changes and push to `main` on `spacetelescope/roman_datamodels`.
+
+# 2. Create or update the release branch
+
+If you're making a major or minor version release, then the release branch will not yet exist. If you're releasing a patch version, then a release branch will already exist. Select one of the next two sections accordingly.
+
+## New major / minor version
+
+1. Fetch and checkout the upstream `main`:
+
+```shell
+git fetch --all --tags
+git checkout upstream/main
+```
+
+2. Inspect the log to ensure that no commits have snuck in since your changelog updates:
+
+```shell
+git log
+```
+
+3.  Create a new release branch. The name of the release branch should share the major and minor version of your release version, but the patch version should be `x`. For example, when releasing `1.8.0`, name the branch `1.8.x`.
+
+```shell
+git checkout -b a.b.x
+```
+
+4. Push the branch to the upstream remote:
+
+```shell
+git push -u upstream HEAD
+```
+
+5. GitHub actions should notice the new branch and run the tests. Wait until the job completes before proceeding.
+
+## Patch release of an existing major / minor version
+
+In the case of a patch release, the release branch will already exist.
+
+1. Checkout and freshen release branch (this assumes that your local branch is already tracking `upstream/a.b.x`):
+
+```shell
+git checkout a.b.x
+git pull
+```
+
+2. Cherry-pick relevant commits from `main` that should be included in the patch release (including the new change log commit):
+
+```shell
+git cherry-pick ...
+```
+
+3. Push updates to the upstream remote:
+
+```shell
+git push upstream HEAD
+```
+
+# 3. Review the release branch's latest automated test run
+
+The creation or update of the release branch should have triggered a CI job on GitHub actions. Find the latest build on the `a.b.x` branch in the `Actions` tab:
 
 https://github.com/spacetelescope/roman_datamodels/actions/workflows/ci.yml?query=branch%3Amain
 
-# Run the "Tag and release" workflow
+# 4. Run tests on downstream packages against the desired release commit
 
-The "Tag and release" workflow identifies the most recent unreleased version in CHANGES.rst, creates a tag and release record, and publishes the package to PyPI under that version.
+Once the release branch is situated, it's a good idea to confirm that our release candidate doesn't break the following test suites:
 
-Follow this link:
+- [`jwst` regression tests](https://plwishmaster.stsci.edu:8081/blue/organizations/jenkins/RT%2FJWST/activity) (add a PEP508 string to the `pip` dependencies input field that points to the release commit, e.g. `git+https://github.com/spacetelescope/roman_datamodels.git@fbd97cc`)
 
-https://github.com/spacetelescope/roman_datamodels/actions/workflows/release.yml
+# 5. Tag the desired release commit with the release version
 
-Click `Run workflow` and enter a description of the release.  This string will be used as the tag message and GitHub release description.  Press the green `Run workflow` button.  This will trigger a sequence of two workflows, first a "Tag and release" and second a "Publish to PyPI".
+At this point, you should have the release branch checked out and ready to tag.
 
-If either workflow fails, troubleshooting and manual cleanup will be required.
+1. Create an annotated tag with a name that matches your intended release:
 
-# Confirm new release on PyPI
+```shell
+git tag -a a.b.c -m "Tagging a.b.c release on a.b.x release branch"
+```
 
-After the two workflows successfully complete, confirm that the new release appears on PyPI here:
+2. Push the new tag to the upstream remote:
 
-https://pypi.org/project/roman-datamodels/#history
+```shell
+git push upstream a.b.c
+```
 
+# 6. Maintain the stable branch (if necessary)
+
+The `stable` branch points to the latest official release of `roman_datamodels`. If the current release has become the latest, then the next step is to rewrite the stable branch to point our new tag.
+
+```shell
+git checkout stable
+git reset --hard a.b.c
+git push upstream stable --force
+```
+
+# 7. Make a GitHub release and publish the package to PyPI
+
+## Create a new GitHub release
+
+1. Visit the [`spacetelescope/roman_datamodels` repository's releases page](https://github.com/spacetelescope/roman_datamodels/releases).
+
+2. Click [Draft a new release](https://github.com/spacetelescope/roman_datamodels/releases/new).
+
+3. Select the existing tag that you just created and pushed, and title the release the same as the tag (i.e., `a.b.c`).
+
+5. Press the `Publish release` button.
+
+## Validate that the package did publish to PyPI
+
+Publishing the GitHub release should trigger [an automated workflow that should build the wheel and source distribution and publish the package to PyPI](https://github.com/spacetelescope/roman_datamodels/actions/workflows/publish-to-pypi.yml). 
+
+After this workflow completes, you can confirm that the new release appears on PyPI:
+https://pypi.org/project/roman_datamodels/#history
+
+Additionally, you can test installing the new version with `pip`:
+```shell
+pip install roman_datamodels==a.b.c
+```
