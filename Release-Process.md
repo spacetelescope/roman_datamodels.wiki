@@ -69,9 +69,8 @@ git push upstream HEAD
 
 # 3. Review the release branch's latest automated test run
 
-The creation or update of the release branch should have triggered a CI job on GitHub actions. Find the latest build on the release branch in the `Actions` tab:
-
-https://github.com/spacetelescope/roman_datamodels/actions/workflows/ci.yml
+The creation or update of the release branch should have triggered a CI job on GitHub actions. Find the latest build on the `main` branch in the `Actions` tab:
+https://github.com/spacetelescope/roman_datamodels/actions/workflows/ci.yml?query=branch%3Amain
 
 # 4. Run tests on downstream packages against the desired release commit
 
