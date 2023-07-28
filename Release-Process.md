@@ -22,8 +22,10 @@ These steps should be undertaken on the `main` branch:
 2. Update `pyproject.toml` to pin the `rad` dependency above the newest release that has API-breaking changes (i.e. the newest minor release):
 
    ```toml
-   [project.dependencies]
-   rad >= 0.17.0
+   [project]
+   dependencies = [
+     "rad >= 0.17.0",
+   ]
    ```
 
    > **Important**\
