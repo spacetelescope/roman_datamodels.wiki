@@ -19,7 +19,12 @@ These steps should be undertaken on the `main` branch:
    ===================
    ```
 
-2. Update `pyproject.toml` to pin the `rad` dependency to above the newest release that has API-breaking changes (i.e. the newest minor release).
+2. Update `pyproject.toml` to pin the `rad` dependency above the newest release that has API-breaking changes (i.e. the newest minor release):
+
+   ```toml
+   [project.dependencies]
+   rad >= 0.17.0
+   ```
 
    > **Important**\
    > PyPI will not accept a package that has any Git dependencies in its metadata; dependencies must all be defined against a release version.
