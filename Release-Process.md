@@ -29,7 +29,7 @@ These steps should be undertaken on the `main` branch:
    ```
 
 > [!CAUTION]
-> PyPI will not accept a package that has any Git dependencies in its metadata; dependencies must all be defined against a release version.
+> **PyPI will reject any submission with Git dependencies in its metadata** (i.e. `git+https://github.com/spacetelescope/rad.git@main`; dependencies must all be defined against a released version on PyPI (i.e. `rad>=0.17.0`).
 
 3. Commit your changes and push to `main` on `spacetelescope/roman_datamodels`.
 
