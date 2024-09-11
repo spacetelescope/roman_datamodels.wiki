@@ -7,7 +7,7 @@ git remote add upstream https://github.com/spacetelescope/roman_datamodels.git
 
 These steps should be undertaken on the `main` branch:
 
-1. Run `towncrier build` with the desired release version to add a release section to `CHANGES.rst`:
+1. Run `towncrier build` with the desired release version, to build the next changelog entry in `CHANGES.rst` from fragments in the `changes/` directory:
    ```shell
    pip install towncrier
    towncrier build --version 0.17.0
